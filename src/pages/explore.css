@@ -234,3 +234,24 @@
     font-size: 22px;
   }
 }
+.atlas .swap {
+  margin: auto;
+  width: min(92vw, 390px);
+  max-height: 85dvh;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+}
+.atlas .swap::backdrop {
+  background: #07172599;
+}
+.atlas .swap h2 {
+  font-size: 21px;
+  margin: 0;
+}
+.atlas .swap p {
+  margin: 10px 0;
+  font-size: 14px;
+}

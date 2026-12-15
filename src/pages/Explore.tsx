@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+import { slug, syncView } from "../lib/routes";
 import { useState, useRef, useLayoutEffect } from "react";
 import { Plus, Minus, RotateCcw, ArrowRight, MapPin } from "lucide-react";
 import boundary from "../lib/boundaries.json";
@@ -31,15 +33,46 @@ const sorted = [...regions].sort((a, b) => a.name.localeCompare(b.name));
 export function Explore({
   region,
   pick,
-  add,
+  comparison,
+  update,
 }: {
   region: Region;
   pick: (name: string) => void;
-  add: () => void;
+  comparison: string[];
+  update: (names: string[]) => void;
 }) {
-  const [key, change] = useState<keyof typeof metrics>("count");
+  const dialog = useRef<HTMLDialogElement>(null);
+  function proceed(replace?: string) {
+    if (comparison.includes(region.name)) {
+      update(comparison);
+    } else {
+      if (comparison.length >= 5 && !replace) {
+        dialog.current?.showModal();
+        return;
+      }
+      update(
+        replace
+          ? comparison.map((n) => (n === replace ? region.name : n))
+          : [region.name, ...comparison],
+      );
+    }
+    dialog.current?.close();
+  }
+  const [key, change] = useState<keyof typeof metrics>(() => {
+    const k = new URLSearchParams(location.search).get("metric");
+    return k === "urban" || k === "households" ? k : "count";
+  });
   const [hover, preview] = useState<Region | null>(null);
-  const [zoom, scale] = useState(1);
+  const [zoom, scale] = useState(() => {
+    const z = Number(new URLSearchParams(location.search).get("zoom"));
+    return [2, 3].includes(z) ? z : 1;
+  });
+  useLayoutEffect(() => {
+    const params = new URLSearchParams({ region: slug(region.name) });
+    if (key !== "count") params.set("metric", key);
+    if (zoom !== 1) params.set("zoom", String(zoom));
+    syncView("/explore", params.toString());
+  }, [region.name, key, zoom]);
   const frame = useRef<HTMLDivElement>(null);
   const m = metrics[key];
   const display = (r: Region) =>
@@ -191,12 +224,30 @@ export function Explore({
               </div>
             ))}
           </dl>
-          <a className="btn primary" href="#3" onClick={add}>
+          <button className="btn primary" onClick={() => proceed()}>
             Compare regions <ArrowRight size={17} />
-          </a>
-          <a className="btn" href="#4">
+          </button>
+          <dialog ref={dialog} className="swap" aria-labelledby="swapTitle">
+            <h2 id="swapTitle">Add {region.name}?</h2>
+            <p>
+              Five regions are already selected. Choose one to replace or cancel
+              to keep your comparison.
+            </p>
+            {comparison.map((n) => (
+              <button key={n} className="btn" onClick={() => proceed(n)}>
+                Replace {n}
+              </button>
+            ))}
+            <button
+              className="btn primary"
+              onClick={() => dialog.current?.close()}
+            >
+              Cancel
+            </button>
+          </dialog>
+          <Link className="btn" to="/data-explorer">
             Browse datasets
-          </a>
+          </Link>
         </aside>
       </div>
       <p className="credit">

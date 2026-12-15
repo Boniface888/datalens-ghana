@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { Link } from "react-router";
+import { regionName, slug, syncView } from "../lib/routes";
+import { useState, useEffect } from "react";
 import {
   Users,
   Building2,
@@ -26,11 +28,24 @@ const national = Object.fromEntries(
 const compact = (n: number) =>
   n >= 1000000 ? (n / 1000000).toFixed(2) + "M" : fmt(n);
 export function Dashboard({ pick }: { pick: (name: string) => void }) {
-  const [metric, setMetric] = useState<Metric>("count");
-  const [name, setName] = useState("");
-  const [expanded, expand] = useState(false);
+  const params = new URLSearchParams(location.search);
+  const [metric, setMetric] = useState<Metric>(
+    () => keys.find((k) => k === params.get("metric")) ?? "count",
+  );
+  const [name, setName] = useState(
+    () => regionName(params.get("region")) ?? "",
+  );
+  const [expanded, expand] = useState(params.get("limit") === "16");
   const [filters, toggle] = useState(false);
-  const [allRows, showRows] = useState(false);
+  const [allRows, showRows] = useState(params.get("detail") === "all");
+  useEffect(() => {
+    const p = new URLSearchParams();
+    if (name) p.set("region", slug(name));
+    if (metric !== "count") p.set("metric", metric);
+    if (expanded) p.set("limit", "16");
+    if (allRows) p.set("detail", "all");
+    syncView("/dashboard", p.toString());
+  }, [metric, name, expanded, allRows]);
   const chosen = regions.find((r) => r.name === name);
   const area = chosen ?? national;
   const ranked = [...regions].sort((a, b) => b[metric] - a[metric]);
@@ -129,9 +144,12 @@ export function Dashboard({ pick }: { pick: (name: string) => void }) {
             <RotateCcw size={14} />
             Reset filters
           </button>
-          <a className="maplink" href="#2">
+          <Link
+            className="maplink"
+            to={name ? "/explore?region=" + slug(name) : "/explore"}
+          >
             Explore map <ArrowUpRight size={15} />
-          </a>
+          </Link>
         </div>
       </aside>
       <div className="workspace">

@@ -1,3 +1,14 @@
+import { Link, useLocation, useNavigate } from "react-router";
+import {
+  comparisonNames,
+  comparisonUrl,
+  destination,
+  paths,
+  remembered,
+  regionName,
+  slug,
+  remember,
+} from "./lib/routes";
 import { DataExplorer } from "./pages/DataExplorer";
 import { Compare } from "./pages/Compare";
 import { Dashboard } from "./pages/Dashboard";
@@ -86,12 +97,12 @@ function Home({ open }: { open: (i: number) => void }) {
               Ghana.
             </p>
             <div className="row">
-              <a className="btn primary" href="#1">
+              <Link className="btn primary" to={paths[1]}>
                 Explore dashboard <ArrowUpRight />
-              </a>
-              <a className="btn" href="#4">
+              </Link>
+              <Link className="btn" to={paths[4]}>
                 Browse datasets
-              </a>
+              </Link>
             </div>
           </div>
           <div className="art">
@@ -110,9 +121,9 @@ function Home({ open }: { open: (i: number) => void }) {
               ))}
             </svg>
             <Ghana />
-            <a href="#2" className="btn">
+            <Link to={paths[2]} className="btn">
               Explore map <ArrowRight />
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -188,25 +199,54 @@ function Home({ open }: { open: (i: number) => void }) {
   );
 }
 function App() {
-  const route = () => [1, 2, 3, 4].find((n) => location.hash === "#" + n) ?? 0;
-  const [page, setPage] = useState(route),
-    [theme, setTheme] = useState(
-      document.documentElement.dataset.theme || "system",
-    ),
-    [selected, pick] = useState("Ashanti"),
-    [comparison, compare] = useState(["Ashanti", "Greater Accra", "Northern"]),
-    [topic, setTopic] = useState(0);
+  const current = useLocation();
+  const navigate = useNavigate();
+  const path = current.pathname.replace(/\/$/, "") || "/";
+  const page = paths.indexOf(path);
   useEffect(() => {
-    function change() {
-      setPage(route());
-      window.scrollTo(0, 0);
-    }
-    window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
-  }, []);
-  function open(i: number) {
-    setTopic(i);
-    location.hash = i ? "4" : "1";
+    document.title =
+      (page === 0
+        ? "Explore Ghana Through Data"
+        : (links[page] ?? "Page not found")) + " | DataLens Ghana";
+    window.scrollTo(0, 0);
+  }, [current.key, page]);
+  return (
+    <Screen
+      key={current.key}
+      page={page}
+      open={(i) =>
+        navigate(
+          i
+            ? "/data-explorer?dataset=" + (i === 1 ? "literacy" : "water")
+            : "/dashboard",
+        )
+      }
+    />
+  );
+}
+function Screen({ page, open }: { page: number; open: (i: number) => void }) {
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme || "system",
+  );
+  const [selected, pick] = useState(
+    () =>
+      regionName(new URLSearchParams(location.search).get("region")) ??
+      "Ashanti",
+  );
+  const [comparison, compare] = useState(() =>
+    comparisonNames(
+      new URLSearchParams(
+        page === 3 ? location.search : remembered("/compare"),
+      ),
+    ),
+  );
+  const navigate = useNavigate();
+  function selectMap(name: string) {
+    const params = new URLSearchParams(remembered("/explore"));
+    params.set("region", slug(name));
+    params.delete("zoom");
+    remember("/explore", params.toString());
+    pick(name);
   }
   function apply(t: string) {
     setTheme(t);
@@ -223,7 +263,7 @@ function App() {
     <>
       <header>
         <div className="wrap row">
-          <a href="#0" className="logo">
+          <Link to={paths[0]} className="logo">
             <svg viewBox="0 0 52 52" width="46" fill="currentColor">
               <g stroke="currentColor" strokeWidth="5" strokeLinecap="round">
                 <circle cx="22" cy="22" r="18" fill="none" />
@@ -236,20 +276,32 @@ function App() {
               />
             </svg>
             DataLens&nbsp;<em>Ghana</em>
-          </a>
+          </Link>
           <nav>
             {links.map((l, i) => {
               const I = icons[i];
               return (
-                <a
+                <Link
                   key={l}
                   aria-current={page === i ? "page" : undefined}
-                  href={"#" + i}
+                  to={destination(paths[i])}
+                  onClick={(e) => {
+                    if (
+                      i === page &&
+                      !e.ctrlKey &&
+                      !e.metaKey &&
+                      !e.shiftKey &&
+                      !e.altKey
+                    ) {
+                      e.preventDefault();
+                      window.scrollTo(0, 0);
+                    }
+                  }}
                 >
                   <I />
                   <b>{l}</b>
                   <span>{["Home", "Stats", "Map", "Compare", "Data"][i]}</span>
-                </a>
+                </Link>
               );
             })}
           </nav>
@@ -289,14 +341,21 @@ function App() {
         </div>
       </header>
       <main>
-        {!page ? (
+        {page === -1 ? (
+          <div className="wrap inner">
+            <h1>Page not found</h1>
+            <Link className="btn primary" to="/">
+              Return home
+            </Link>
+          </div>
+        ) : !page ? (
           <Home open={open} />
         ) : page === 1 ? (
-          <Dashboard pick={pick} />
+          <Dashboard pick={selectMap} />
         ) : page === 3 ? (
           <Compare names={comparison} update={compare} />
         ) : page === 4 ? (
-          <DataExplorer initial={topic} />
+          <DataExplorer />
         ) : (
           <div className="wrap inner">
             <small>GHANA • 2021 CENSUS</small>
@@ -306,12 +365,15 @@ function App() {
               <Explore
                 region={region}
                 pick={pick}
-                add={() =>
-                  compare(
-                    [
-                      selected,
-                      ...comparison.filter((n) => n !== selected),
-                    ].slice(0, 5),
+                comparison={comparison}
+                update={(names) =>
+                  navigate(
+                    comparisonUrl(
+                      names,
+                      new URLSearchParams(remembered("/compare")).get(
+                        "indicator",
+                      ) ?? "urban",
+                    ),
                   )
                 }
               />

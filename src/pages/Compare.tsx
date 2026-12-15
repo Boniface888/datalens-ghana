@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { comparisonUrl, syncView } from "../lib/routes";
+import { useState, useEffect } from "react";
 import { Download, Lightbulb, X, RotateCcw } from "lucide-react";
 import { regions, fmt } from "../lib/census";
 import "./compare.css";
@@ -30,7 +31,15 @@ export function Compare({
   names: string[];
   update: (values: string[]) => void;
 }) {
-  const [index, change] = useState(1);
+  const indicators = ["population", "urban", "rural", "households"];
+  const [index, change] = useState(() => {
+    const i = indicators.indexOf(
+      new URLSearchParams(location.search).get("indicator") ?? "",
+    );
+    return i < 0 ? 1 : i;
+  });
+  const query = comparisonUrl(names, indicators[index]).split("?")[1];
+  useEffect(() => syncView("/compare", query), [query]);
   const rows = names.map((n) => regions.find((r) => r.name === n)!);
   const metric = metrics[index];
   const percent = metric.unit === "percentage points";

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { syncView } from "../lib/routes";
+import { useState, useEffect } from "react";
 import {
   Users,
   BookOpen,
@@ -142,24 +143,84 @@ const datasets: {
   },
 ];
 const tabs = ["Preview", "Variables", "Source & updates"];
-export function DataExplorer({ initial }: { initial: number }) {
-  const [id, choose] = useState(initial),
-    [q, search] = useState(""),
-    [tab, show] = useState(0),
-    [names, filter] = useState<string[]>([]),
-    [fields, columns] = useState<Field[]>(datasets[initial].cols.slice(0, 3)),
-    [sort, order] = useState<Field>("name"),
-    [dir, reverse] = useState(1),
-    [format, setFormat] = useState("CSV"),
-    [page, go] = useState(0),
-    [panel, setPanel] = useState("");
-  const ds = datasets[id];
-  const matches = datasets.filter((d) =>
+const slugs = ["population", "literacy", "water", "households"];
+function findDatasets(query: string) {
+  return datasets.filter((d) =>
     [d.name, ...d.cols.map((k) => dictionary[k][0])]
       .join(" ")
       .toLowerCase()
-      .includes(q.trim().toLowerCase()),
+      .includes(query.trim().toLowerCase()),
   );
+}
+function restore() {
+  const params = new URLSearchParams(location.search);
+  const id = Math.max(0, slugs.indexOf(params.get("dataset") ?? ""));
+  const list = (key: string) => params.get(key)?.split(",") ?? [];
+  const names = records
+    .map((r) => r.name)
+    .filter((n) => list("regions").includes(n));
+  const selected = datasets[id].cols.filter((k) => list("fields").includes(k));
+  const fields = selected.length ? selected : datasets[id].cols.slice(0, 3);
+  const sort: Field =
+    ["name" as const, "year" as const, ...fields].find(
+      (k) => k === params.get("sort"),
+    ) ?? "name";
+  const page = Math.max(
+    0,
+    Math.min(
+      Math.floor(((names.length || records.length) - 1) / 6),
+      Math.floor(Number(params.get("page")) || 0),
+    ),
+  );
+  return {
+    id,
+    names,
+    fields,
+    sort,
+    page,
+    dir: params.get("dir") === "desc" ? -1 : 1,
+    format: params.get("format") === "JSON" ? "JSON" : "CSV",
+    tab: Math.max(0, tabs.indexOf(params.get("tab") ?? "")),
+  };
+}
+export function DataExplorer() {
+  const [start] = useState(restore);
+  const [id, choose] = useState(start.id),
+    [q, search] = useState(""),
+    [tab, show] = useState(start.tab),
+    [names, filter] = useState(start.names),
+    [fields, columns] = useState(start.fields),
+    [sort, order] = useState<Field>(start.sort),
+    [dir, reverse] = useState(start.dir),
+    [format, setFormat] = useState(start.format),
+    [page, go] = useState(start.page),
+    [panel, setPanel] = useState("");
+  const ds = datasets[id];
+  const matches = findDatasets(q);
+  useEffect(() => {
+    const params = new URLSearchParams({ dataset: slugs[id] });
+    if (names.length) params.set("regions", names.join(","));
+    if (fields.join() !== ds.cols.slice(0, 3).join())
+      params.set("fields", fields.join(","));
+    if (sort !== "name") params.set("sort", sort);
+    if (dir === -1) params.set("dir", "desc");
+    if (page) params.set("page", String(page));
+    if (tab) params.set("tab", tabs[tab]);
+    if (format === "JSON") params.set("format", format);
+    syncView("/data-explorer", params.toString());
+  }, [id, ds, names, fields, sort, dir, page, tab, format]);
+  function searchFor(value: string) {
+    search(value);
+    const found = findDatasets(value);
+    if (found.length === 1) {
+      const next = datasets.indexOf(found[0]);
+      if (next !== id) {
+        choose(next);
+        reset(next);
+      }
+      show(0);
+    }
+  }
   const keys: Field[] = [
     "name",
     "year",
@@ -210,7 +271,7 @@ export function DataExplorer({ initial }: { initial: number }) {
           aria-label="Search datasets"
           placeholder="Search datasets by title or keyword"
           value={q}
-          onChange={(e) => search(e.target.value)}
+          onChange={(e) => searchFor(e.target.value)}
         />
       </label>
       <div className="exGrid">
@@ -234,233 +295,249 @@ export function DataExplorer({ initial }: { initial: number }) {
               </button>
             );
           })}
-          {!matches.length && <p>No matching datasets.</p>}
+
           {q && <button onClick={() => search("")}>Clear search</button>}
         </aside>
-        <section>
-          <div className="exHead">
-            <h2>{ds.name}</h2>
-            <div className="export">
-              <select
-                aria-label="File format"
-                value={format}
-                onChange={(e) => setFormat(e.target.value)}
-              >
-                <option>CSV</option>
-                <option>JSON</option>
-              </select>
-              <a
-                className="btn primary"
-                download={
-                  "Ghana-" +
-                  ds.name.replaceAll(" ", "-") +
-                  "-2021." +
-                  format.toLowerCase()
-                }
-                href={
-                  "data:" +
-                  (json ? "application/json" : "text/csv") +
-                  ";charset=utf-8," +
-                  encodeURIComponent(data)
-                }
-              >
-                <Download size={16} />
-                Download {names.length ? "filtered " : ""}
-                {format}
-              </a>
-            </div>
-          </div>
-          <div className="exTabs">
-            {tabs.map((title, i) => (
-              <button
-                key={title}
-                aria-pressed={tab === i}
-                onClick={() => {
-                  show(i);
-                  setPanel("");
-                }}
-              >
-                {title}
-              </button>
-            ))}
-          </div>
-          {tab === 0 ? (
-            <>
-              <div className="exTools">
-                <button
-                  aria-expanded={panel === "regions"}
-                  onClick={() => toggle("regions")}
+        {!matches.includes(ds) ? (
+          <section role="status">
+            <h2>
+              {matches.length ? "Choose a dataset" : "No matching datasets"}
+            </h2>
+            <p>
+              {matches.length
+                ? "Select a matching dataset to preview and download it."
+                : "Try population, literacy, drinking water or households."}
+            </p>
+          </section>
+        ) : (
+          <section>
+            <div className="exHead">
+              <h2>{ds.name}</h2>
+              <div className="export">
+                <select
+                  aria-label="File format"
+                  value={format}
+                  onChange={(e) => setFormat(e.target.value)}
                 >
-                  {names.length ? names.length + " selected" : "All regions"} ▾
-                </button>
-                <span>2021</span>
-                <button
-                  aria-expanded={panel === "columns"}
-                  onClick={() => toggle("columns")}
+                  <option>CSV</option>
+                  <option>JSON</option>
+                </select>
+                <a
+                  className="btn primary"
+                  download={
+                    "Ghana-" +
+                    ds.name.replaceAll(" ", "-") +
+                    "-2021." +
+                    format.toLowerCase()
+                  }
+                  href={
+                    "data:" +
+                    (json ? "application/json" : "text/csv") +
+                    ";charset=utf-8," +
+                    encodeURIComponent(data)
+                  }
                 >
-                  <Columns2 size={15} /> Columns
-                </button>
-                <button onClick={() => reset()}>Reset</button>
+                  <Download size={16} />
+                  Download {names.length ? "filtered " : ""}
+                  {format}
+                </a>
               </div>
-              {panel && (
-                <div className="checks">
-                  {panel === "regions"
-                    ? records.map(({ name }) => (
-                        <label key={name}>
-                          <input
-                            type="checkbox"
-                            checked={names.includes(name)}
-                            onChange={() => {
-                              go(0);
-                              filter(
-                                names.includes(name)
-                                  ? names.filter((n) => n !== name)
-                                  : [...names, name],
-                              );
-                            }}
-                          />
-                          {name}
-                        </label>
-                      ))
-                    : ds.cols.map((k) => (
-                        <label key={k}>
-                          <input
-                            type="checkbox"
-                            checked={fields.includes(k)}
-                            disabled={fields.length === 1 && fields.includes(k)}
-                            onChange={() => {
-                              columns(
-                                fields.includes(k)
-                                  ? fields.filter((f) => f !== k)
-                                  : [...fields, k],
-                              );
-                              if (sort === k) {
-                                order("name");
-                                reverse(1);
-                              }
-                              go(0);
-                            }}
-                          />
-                          {dictionary[k][0]}
-                        </label>
-                      ))}
-                  <button onClick={() => setPanel("")}>Done</button>
+            </div>
+            <div className="exTabs">
+              {tabs.map((title, i) => (
+                <button
+                  key={title}
+                  aria-pressed={tab === i}
+                  onClick={() => {
+                    show(i);
+                    setPanel("");
+                  }}
+                >
+                  {title}
+                </button>
+              ))}
+            </div>
+            {tab === 0 ? (
+              <>
+                <div className="exTools">
+                  <button
+                    aria-expanded={panel === "regions"}
+                    onClick={() => toggle("regions")}
+                  >
+                    {names.length ? names.length + " selected" : "All regions"}{" "}
+                    ▾
+                  </button>
+                  <span>2021</span>
+                  <button
+                    aria-expanded={panel === "columns"}
+                    onClick={() => toggle("columns")}
+                  >
+                    <Columns2 size={15} /> Columns
+                  </button>
+                  <button onClick={() => reset()}>Reset</button>
                 </div>
-              )}
-              <div
-                className="scroll"
-                tabIndex={0}
-                role="region"
-                aria-label="Dataset preview"
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      {keys.map((k) => (
-                        <th
-                          key={k}
-                          aria-sort={
-                            sort === k
-                              ? dir === 1
-                                ? "ascending"
-                                : "descending"
-                              : "none"
-                          }
-                        >
-                          <button
-                            onClick={() => {
-                              reverse(sort === k ? -dir : 1);
-                              order(k);
-                              go(0);
-                            }}
-                          >
-                            {dictionary[k][0]}{" "}
-                            {sort === k ? (
-                              dir === 1 ? (
-                                "↑"
-                              ) : (
-                                "↓"
-                              )
-                            ) : (
-                              <ArrowUpDown size={12} />
-                            )}
-                          </button>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.slice(page * 6, page * 6 + 6).map((r) => (
-                      <tr key={r.name}>
+                {panel && (
+                  <div className="checks">
+                    {panel === "regions"
+                      ? records.map(({ name }) => (
+                          <label key={name}>
+                            <input
+                              type="checkbox"
+                              checked={names.includes(name)}
+                              onChange={() => {
+                                go(0);
+                                filter(
+                                  names.includes(name)
+                                    ? names.filter((n) => n !== name)
+                                    : [...names, name],
+                                );
+                              }}
+                            />
+                            {name}
+                          </label>
+                        ))
+                      : ds.cols.map((k) => (
+                          <label key={k}>
+                            <input
+                              type="checkbox"
+                              checked={fields.includes(k)}
+                              disabled={
+                                fields.length === 1 && fields.includes(k)
+                              }
+                              onChange={() => {
+                                columns(
+                                  fields.includes(k)
+                                    ? fields.filter((f) => f !== k)
+                                    : [...fields, k],
+                                );
+                                if (sort === k) {
+                                  order("name");
+                                  reverse(1);
+                                }
+                                go(0);
+                              }}
+                            />
+                            {dictionary[k][0]}
+                          </label>
+                        ))}
+                    <button onClick={() => setPanel("")}>Done</button>
+                  </div>
+                )}
+                <div
+                  className="scroll"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Dataset preview"
+                >
+                  <table>
+                    <thead>
+                      <tr>
                         {keys.map((k) => (
-                          <td key={k}>
-                            {dictionary[k][0].includes("%")
-                              ? Number(r[k]).toFixed(1) + "%"
-                              : k === "size"
-                                ? r.size.toFixed(1)
-                                : k === "year" || k === "name"
-                                  ? r[k]
-                                  : r[k].toLocaleString("en-US")}
-                          </td>
+                          <th
+                            key={k}
+                            aria-sort={
+                              sort === k
+                                ? dir === 1
+                                  ? "ascending"
+                                  : "descending"
+                                : "none"
+                            }
+                          >
+                            <button
+                              onClick={() => {
+                                reverse(sort === k ? -dir : 1);
+                                order(k);
+                                go(0);
+                              }}
+                            >
+                              {dictionary[k][0]}{" "}
+                              {sort === k ? (
+                                dir === 1 ? (
+                                  "↑"
+                                ) : (
+                                  "↓"
+                                )
+                              ) : (
+                                <ArrowUpDown size={12} />
+                              )}
+                            </button>
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="pager">
-                <span>
-                  Showing {page * 6 + 1}–{Math.min(page * 6 + 6, rows.length)}{" "}
-                  of {rows.length} regions
-                </span>
-                <button disabled={!page} onClick={() => go(page - 1)}>
-                  Previous
-                </button>
-                <button
-                  disabled={(page + 1) * 6 >= rows.length}
-                  onClick={() => go(page + 1)}
-                >
-                  Next
-                </button>
-              </div>
-              <p>
-                Download includes all {rows.length} matching regions and the
-                displayed columns.
-              </p>
-            </>
-          ) : tab === 1 ? (
-            <dl>
-              {(["name", "year", ...ds.cols] as Field[]).map((k) => (
-                <div key={k}>
-                  <dt>{dictionary[k][0]}</dt>
-                  <dd>{dictionary[k][1]}</dd>
+                    </thead>
+                    <tbody>
+                      {rows.slice(page * 6, page * 6 + 6).map((r) => (
+                        <tr key={r.name}>
+                          {keys.map((k) => (
+                            <td key={k}>
+                              {dictionary[k][0].includes("%")
+                                ? Number(r[k]).toFixed(1) + "%"
+                                : k === "size"
+                                  ? r.size.toFixed(1)
+                                  : k === "year" || k === "name"
+                                    ? r[k]
+                                    : r[k].toLocaleString("en-US")}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              ))}
-            </dl>
-          ) : (
-            <div className="refs">
-              <h3>Ghana Statistical Service</h3>
-              <p>2021 Population and Housing Census · General Report</p>
-              {ds.refs.map(([l, url]) => (
-                <a key={l} href={url}>
-                  {l}
-                  <ExternalLink size={15} />
-                </a>
-              ))}
-              <p>
-                Historical snapshot. This dataset is updated manually. No
-                automatic update checks are running.
-              </p>
-              <p>
-                {id === 2
-                  ? "The drinking water table covers 8,356,966 households. The housing table counts 8,365,174. Each indicator uses its own published base. "
-                  : ""}
-                Percentages use unrounded counts. The preview shows one decimal
-                place and exports retain up to four.
-              </p>
-            </div>
-          )}
-        </section>
+                <div className="pager">
+                  <span>
+                    Showing {page * 6 + 1}–{Math.min(page * 6 + 6, rows.length)}{" "}
+                    of {rows.length} regions
+                  </span>
+                  <button disabled={!page} onClick={() => go(page - 1)}>
+                    Previous
+                  </button>
+                  <button
+                    disabled={(page + 1) * 6 >= rows.length}
+                    onClick={() => go(page + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+                <p>
+                  Download includes all {rows.length} matching regions and the
+                  displayed columns.
+                </p>
+              </>
+            ) : tab === 1 ? (
+              <dl>
+                {(["name", "year", ...ds.cols] as Field[]).map((k) => (
+                  <div key={k}>
+                    <dt>{dictionary[k][0]}</dt>
+                    <dd>{dictionary[k][1]}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <div className="refs">
+                <h3>Ghana Statistical Service</h3>
+                <p>2021 Population and Housing Census · General Report</p>
+                {ds.refs.map(([l, url]) => (
+                  <a key={l} href={url}>
+                    {l}
+                    <ExternalLink size={15} />
+                  </a>
+                ))}
+                <p>
+                  Historical snapshot. This dataset is updated manually. No
+                  automatic update checks are running.
+                </p>
+                <p>
+                  {id === 2
+                    ? "The drinking water table covers 8,356,966 households. The housing table counts 8,365,174. Each indicator uses its own published base. "
+                    : ""}
+                  Percentages use unrounded counts. The preview shows one
+                  decimal place and exports retain up to four.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );
