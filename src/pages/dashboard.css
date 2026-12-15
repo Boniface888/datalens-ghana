@@ -1,0 +1,374 @@
+/* Compact site typography */
+html body {
+  font-size: 15px;
+}
+header .logo {
+  font-size: clamp(19px, 1.85vw, 27px);
+}
+header nav a {
+  font-size: 15px;
+}
+header .logo svg {
+  width: 42px;
+}
+.hero .heroGrid h1 {
+  font-size: clamp(42px, 4.45vw, 66px);
+}
+.hero .heroGrid p {
+  font-size: clamp(16px, 1.32vw, 19px);
+}
+.hero .heroGrid small {
+  font-size: 13px;
+}
+.hero .heroGrid .btn,
+.inner .btn,
+.inner select,
+.inner input {
+  font-size: 15px;
+}
+.wrap.snapshot h2 {
+  font-size: 25px;
+}
+.snapshot .card {
+  font-size: 15px;
+}
+.snapshot .card strong {
+  font-size: 32px;
+}
+.snapshot .card p {
+  font-size: 14px;
+}
+.snapshot .topics button {
+  font-size: 17px;
+}
+.wrap.inner h1 {
+  font-size: 32px;
+}
+.wrap.inner h2 {
+  font-size: 22px;
+}
+.wrap.inner h3 {
+  font-size: 19px;
+}
+.wrap.inner strong {
+  font-size: 30px;
+}
+
+.wrap.report {
+  --pale: color-mix(in srgb, var(--accent) 27%, var(--surface));
+  --edge: color-mix(in srgb, var(--line) 76%, var(--surface));
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 22px;
+  margin: 28px auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.report article,
+.report #filters {
+  padding: 19px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--surface) 97%, var(--canvas));
+}
+.report #filters {
+  height: 100%;
+}
+.report h1 {
+  font-size: clamp(25px, 2.2vw, 32px);
+  margin: 0;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+.report article h2,.report aside h2 {
+  font-size: 18px;
+  margin: 0;
+  gap: 9px;
+  letter-spacing: -0.03em;
+}
+.report p {
+  font-size: 13px;
+  margin: 5px 0 12px;
+}
+.reportTitle,
+.measures article,
+.reset,
+.maplink,
+.locality,
+.filterToggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.reportTitle {
+  justify-content: space-between;
+  margin: 0 0 18px;
+}
+.reportTitle p {
+  margin-bottom: 0;
+}
+.report a.btn,
+.report select,
+.reset {
+  min-height: 42px;
+  padding: 9px 13px;
+  font-size: 14px;
+}
+.report label {
+  display: block;
+  margin-top: 23px;
+  font-weight: 700;
+}
+.report select,
+.reset {
+  width: 100%;
+  margin-top: 7px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.reset,
+.maplink {
+  justify-content: center;
+  margin-top: 22px;
+}
+.reset {
+  border: 1px solid var(--line);
+}
+.report svg,
+.maplink,
+.textlink {
+  color: var(--accent);
+}
+.report .primary svg {
+  color: inherit;
+}
+.measures,
+.panels {
+  display: grid;
+  gap: 14px;
+}
+.measures {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+.measures article {
+  padding: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.measures svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.7;
+}
+.measures strong {
+  font-size: clamp(21px, 1.95vw, 29px);
+  line-height: 1.25;
+  color: var(--ink);
+  margin-top: 4px;
+}
+.panels {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+.report .rank {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 106px 1fr 70px;
+  align-items: center;
+  text-align: left;
+  font-size: 13px;
+  min-height: 34px;
+  border-radius: 6px;
+}
+.rank b {
+  text-align: right;
+}
+.rank i {
+  background: var(--accent);
+  height: 16px;
+  border-radius: 4px;
+}
+.rank[aria-pressed="true"] {
+  background: var(--pale);
+}
+.rank:hover {
+  outline: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.locality {
+  justify-content: space-evenly;
+  min-height: 170px;
+  flex-wrap: wrap;
+}
+.ring {
+  width: clamp(122px, 11vw, 166px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ring b {
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  font-size: 17px;
+}
+.legend div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.legend div:before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.legend div + div:before {
+  background: var(--pale);
+}
+.report table {
+  margin-top: 12px;
+}
+.report th,
+.report td {
+  font-size: 13px;
+  white-space: normal;
+  padding: 8px 6px;
+  position: static;
+  background: none;
+}
+.report th {
+  color: var(--muted);
+  background: var(--canvas);
+}
+.textlink {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 750;
+}
+.report .fact {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+.fact strong {
+  font-size: 38px;
+  color: var(--accent);
+  margin-top: 22px;
+}
+.fact p {
+  font-size: 15px;
+}
+.filterToggle {
+  display: none;
+}
+@media (max-width: 1150px) {
+  .wrap.report {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .report article,
+  .report #filters {
+    padding: 13px;
+  }
+  .measures article {
+    gap: 6px;
+  }
+  .measures svg {
+    width: 22px;
+  }
+}
+@media (max-width: 1000px) {
+  header nav a {
+    font-size: 12px;
+  }
+  .wrap.report {
+    display: block;
+    margin-top: 16px;
+  }
+  .filterToggle {
+    display: flex;
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 9px;
+    margin-bottom: 14px;
+  }
+  .report #filters:not(.visiblePanel),
+  .report #filters h2 {
+    display: none;
+  }
+  .report #filters {
+    margin-bottom: 18px;
+  }
+  .report label {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .hero .heroGrid h1 {
+    font-size: 8vw;
+  }
+  .hero .heroGrid small {
+    font-size: 11px;
+  }
+  .hero .heroGrid p,
+  .snapshot .card {
+    font-size: 14px;
+  }
+  .snapshot .card strong {
+    font-size: 25px;
+  }
+  .wrap.snapshot h2 {
+    font-size: 20px;
+  }
+  .snapshot .topics button {
+    font-size: 15px;
+  }
+  header .logo svg {
+    width: 32px;
+  }
+  .measures {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .panels {
+    grid-template-columns: 100%;
+  }
+  .reportTitle {
+    flex-wrap: wrap;
+  }
+  .report h1 {
+    font-size: 24px;
+  }
+  .report h2 {
+    font-size: 17px;
+  }
+  .report .rank {
+    grid-template-columns: 92px 1fr 54px;
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .report th,
+  .report td {
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .report a.btn {
+    font-size: 13px;
+  }
+  .measures article {
+    padding: 11px;
+  }
+  .measures strong {
+    font-size: 20px;
+  }
+  .fact strong {
+    font-size: 32px;
+  }
+}

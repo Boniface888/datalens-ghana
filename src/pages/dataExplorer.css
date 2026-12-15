@@ -1,0 +1,289 @@
+.wrap.explorer {
+  margin: 26px auto;
+  font-size: 14px;
+  --tint: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --edge: color-mix(in srgb, var(--line) 72%, var(--surface));
+}
+.exTitle,
+.exHead,
+.exTabs,
+.exTools,
+.export,
+.pager,
+.explorer .find,
+.explorer button,
+.checks label,
+.refs a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.exTitle h1 {
+  font-size: clamp(24px, 2.3vw, 32px);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.exTitle span {
+  font-size: 12px;
+  background: var(--tint);
+  color: var(--accent);
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+.explorer .find {
+  margin: 20px 0;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.find input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  padding: 12px 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.exGrid {
+  display: grid;
+  grid-template-columns: clamp(230px, 23%, 310px) minmax(0, 1fr);
+  gap: 18px;
+}
+.exGrid > section,
+.exGrid > aside {
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 20px;
+  min-width: 0;
+}
+.exGrid h2 {
+  margin: 0;
+  font-size: 20px;
+  gap: 10px;
+  letter-spacing: -0.03em;
+}
+.exGrid h2:before {
+  content: "";
+  height: 20px;
+  width: 4px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.exGrid aside h2 {
+  margin: 6px 0 20px;
+}
+.exGrid aside button {
+  width: 100%;
+  padding: 16px 10px;
+  border-bottom: 1px solid var(--edge);
+  text-align: left;
+}
+.exGrid aside button[aria-pressed="true"] {
+  border-radius: 9px;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 800;
+  border-color: transparent;
+}
+.exHead,
+.exTools,
+.pager,
+.export {
+  flex-wrap: wrap;
+}
+.exHead {
+  justify-content: space-between;
+}
+.export .btn,
+.export select,
+.exTools button,
+.exTools span {
+  min-height: 40px;
+  padding: 9px 14px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.exTabs {
+  gap: 24px;
+  border-bottom: 1px solid var(--edge);
+  margin: 14px 0 18px;
+}
+.exTabs button {
+  padding: 12px 0;
+  border-bottom: 3px solid transparent;
+  font-weight: 700;
+}
+.exTabs button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--accent);
+}
+.exTools button,
+.exTools span {
+  border: 1px solid var(--edge);
+}
+.exTools span,
+.exGrid thead th {
+  background: var(--canvas);
+}
+.exTools button:last-child,
+.checks button,
+.pager button,
+.refs a {
+  color: var(--accent);
+  border: 0;
+  font-weight: 750;
+}
+.exTools button[aria-expanded="true"] {
+  background: var(--tint);
+}
+.checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--canvas);
+  border-radius: 8px;
+}
+.checks input {
+  min-height: auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.exGrid .scroll {
+  margin: 18px 0;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.exGrid th,
+.exGrid td {
+  padding: 13px 12px;
+  border-color: var(--edge);
+  font-size: 14px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.exGrid th:not(:first-child) button {
+  margin-left: auto;
+}
+.exGrid th button {
+  gap: 5px;
+}
+.exGrid tbody tr:last-child td {
+  border: 0;
+}
+.exGrid tbody tr:hover td {
+  background: var(--tint);
+}
+.pager span {
+  margin-right: auto;
+}
+.pager button:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+}
+.exGrid p,
+.pager,
+.exGrid dd {
+  color: var(--muted);
+  font-size: 13px;
+}
+.exGrid p {
+  margin: 14px 0 0;
+}
+.exGrid dl div {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.exGrid dt {
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.refs h3 {
+  font-size: 18px;
+  margin: 22px 0 0;
+}
+.refs a {
+  margin: 18px 0;
+}
+@media (max-width: 900px) {
+  .exGrid {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .exGrid > aside {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border: none;
+    padding: 0;
+  }
+  .exGrid aside h2 {
+    display: none;
+  }
+  .exGrid aside button {
+    width: auto;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .exGrid > section {
+    padding: 12px;
+  }
+  .exGrid aside button {
+    width: calc(50% - 3px);
+    font-size: 12px;
+    gap: 5px;
+    padding: 9px 5px;
+  }
+  .exGrid aside svg {
+    flex-shrink: 0;
+    width: 16px;
+  }
+  .exGrid h2 {
+    font-size: 17px;
+  }
+  .exTabs {
+    justify-content: space-between;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .exTools,
+  .export {
+    gap: 6px;
+  }
+  .export .btn,
+  .export select,
+  .exTools button,
+  .exTools span {
+    font-size: 12px;
+    padding: 8px;
+    gap: 5px;
+  }
+  .exTools span {
+    display: none;
+  }
+  .exGrid th,
+  .exGrid td {
+    font-size: 13px;
+    padding: 12px 7px;
+  }
+  .find input {
+    font-size: 13px;
+  }
+  .explorer .find {
+    padding: 0 8px;
+    margin: 14px 0;
+  }
+  .exTitle span {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .pager {
+    font-size: 12px;
+  }
+}

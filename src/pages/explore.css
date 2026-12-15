@@ -1,0 +1,236 @@
+.atlas {
+  --s0: #d9f6e8;
+  --s1: #a5e5c8;
+  --s2: #66cba1;
+  --s3: #2aab7b;
+  --s4: #047857;
+  font-size: 14px;
+}
+.atlas .controls,
+.atlasGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1.8fr 1fr;
+}
+.atlas .controls {
+  margin: 20px 0;
+}
+.atlas label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.atlas select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+}
+.atlasGrid > *,
+.mapPanel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.mapPanel {
+  position: relative;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--accent) 10%, var(--canvas)),
+    var(--canvas)
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.viewport {
+  height: clamp(480px, 59vh, 670px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewport svg {
+  max-width: none;
+  display: block;
+}
+.viewport path {
+  stroke: var(--surface);
+  stroke-width: 1.6;
+  cursor: pointer;
+}
+.shade0 {
+  --tone: var(--s0);
+}
+.shade1 {
+  --tone: var(--s1);
+}
+.shade2 {
+  --tone: var(--s2);
+}
+.shade3 {
+  --tone: var(--s3);
+}
+.shade4 {
+  --tone: var(--s4);
+}
+.viewport path {
+  fill: var(--tone);
+}
+.viewport path:hover,
+.viewport path:focus-visible {
+  fill: #f8cf76;
+  outline: none;
+}
+.viewport .picked {
+  fill: none;
+  stroke: #133e37;
+  stroke-width: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px white);
+}
+.viewport text {
+  font:
+    800 15px Manrope,
+    sans-serif;
+  fill: #112c29;
+  stroke: #fffffff5;
+  stroke-width: 3px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.geoTools,
+.geoReadout {
+  position: absolute;
+  top: 13px;
+  z-index: 1;
+}
+.geoTools {
+  right: 12px;
+  display: grid;
+  gap: 5px;
+}
+.geoTools button,
+.geoReadout {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 9px;
+}
+.geoTools button:disabled {
+  opacity: 0.58;
+}
+.geoReadout {
+  left: 12px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.mapLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: center;
+  padding: 13px;
+  font-size: 12px;
+}
+.mapLegend span,
+.eyeline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mapLegend i {
+  background: var(--tone);
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.atlas aside {
+  padding: clamp(16px, 2vw, 30px);
+}
+.eyeline {
+  color: var(--accent);
+  font-weight: 800;
+}
+.atlas aside h2 {
+  margin: 18px 0 0;
+  font-size: 25px;
+}
+.atlas aside p {
+  margin: 5px 0 24px;
+  font-size: 13px;
+}
+.atlas aside strong {
+  color: var(--accent);
+  font-size: 32px;
+}
+.atlas dl {
+  margin: 20px 0;
+}
+.atlas dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+}
+.atlas dd {
+  white-space: nowrap;
+  font-weight: 800;
+}
+.atlas aside .btn {
+  width: 100%;
+  margin-top: 10px;
+}
+.atlas .credit {
+  font-size: 12px;
+}
+.credit a,
+.wrap details p a {
+  text-decoration: underline;
+}
+@media (max-width: 960px) {
+  .atlasGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .atlas .controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .atlas label {
+    display: grid;
+    gap: 5px;
+  }
+  .geoReadout {
+    position: static;
+    margin: 10px auto 0;
+  }
+  .geoTools {
+    top: 60px;
+    right: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .atlasGrid {
+    display: block;
+  }
+  .atlas aside {
+    margin-top: 12px;
+  }
+  .viewport {
+    height: clamp(345px, 50vh, 470px);
+  }
+  .atlas .controls {
+    gap: 9px;
+  }
+  .atlas select {
+    font-size: 13px !important;
+    padding: 6px;
+  }
+  .geoTools button {
+    padding: 7px;
+  }
+  .atlas .inner {
+    padding-top: 16px;
+  }
+  .atlas aside h2 {
+    font-size: 22px;
+  }
+}

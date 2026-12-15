@@ -1,0 +1,208 @@
+.wrap.comparison {
+  margin: 28px auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.compareTitle,
+.choices,
+.choices button,
+.compareBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.compareTitle {
+  justify-content: space-between;
+}
+.comparison h1 {
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1.2;
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+.comparison p {
+  margin: 6px 0;
+  color: var(--muted);
+}
+.comparison h2 {
+  font-size: 18px;
+  margin: 0 0 14px;
+  gap: 9px;
+  letter-spacing: -0.03em;
+}
+.comparison h2:before {
+  content: "";
+  height: 18px;
+  width: 4px;
+  background: var(--accent);
+  border-radius: 5px;
+}
+.choices {
+  margin: 20px 0;
+  gap: 10px;
+}
+.choices button,
+.comparison select,
+.comparison .btn {
+  font-size: 14px;
+  min-height: 42px;
+  border-radius: 9px;
+  padding: 9px 14px;
+  gap: 9px;
+  font-weight: 700;
+}
+.choices button {
+  border: 1px solid var(--line);
+}
+.choices .restart {
+  border: none;
+  color: var(--accent);
+}
+.choices button:disabled svg {
+  visibility: hidden;
+}
+.choices i,
+.comparison th i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.comparison th i {
+  margin-right: 8px;
+}
+.comparison section {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 96%, var(--ink));
+  min-width: 0;
+}
+.comparison td,
+.comparison th {
+  padding: 13px;
+  text-align: right;
+  font-size: 14px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  background: none;
+  color: var(--ink);
+}
+.comparison th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: color-mix(in srgb, var(--surface) 96%, var(--ink));
+}
+.comparison thead th,
+.comparison thead th:first-child {
+  background: var(--canvas);
+}
+.comparison .highlight td,
+.comparison .highlight th {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+.comparison .highlight button,
+.gapCard svg {
+  color: var(--accent);
+}
+.compareGrid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.compareGrid .compareTitle h2 {
+  margin: 0;
+}
+.compareBar {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 105px 1fr 84px;
+}
+.compareBar b {
+  text-align: right;
+}
+.compareBar div,
+.compareBar i {
+  display: block;
+  background: color-mix(in srgb, var(--line) 50%, transparent);
+  border-radius: 5px;
+  height: 16px;
+}
+.comparison .gapCard {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+.gapCard strong {
+  font-size: 36px;
+  color: var(--accent);
+  margin-top: 20px;
+}
+.gapCard strong span {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.gapCard small {
+  color: var(--muted);
+  letter-spacing: 0;
+  font-weight: 500;
+  font-size: 12px;
+}
+@media (max-width: 900px) {
+  .compareGrid {
+    grid-template-columns: 1fr;
+  }
+  .compareBar {
+    font-size: 13px;
+    grid-template-columns: 90px 1fr 70px;
+    gap: 6px;
+  }
+  .comparison section {
+    padding: 14px;
+  }
+  .comparison th,
+  .comparison td {
+    padding: 12px 7px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .compareGrid {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 16px;
+  }
+  .comparison {
+    display: flex;
+    flex-direction: column;
+  }
+  .matrix {
+    order: 1;
+  }
+  .comparison h2 {
+    font-size: 16px;
+  }
+  .choices {
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .choices button,
+  .comparison select {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+  .gapCard strong {
+    font-size: 28px;
+    margin-top: 8px;
+  }
+  .gapCard strong span {
+    font-size: 16px;
+  }
+  .comparison .compareTitle {
+    gap: 6px;
+  }
+  .wrap.comparison {
+    margin-top: 16px;
+  }
+}
