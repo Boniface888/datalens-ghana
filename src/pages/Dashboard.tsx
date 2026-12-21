@@ -156,7 +156,12 @@ export function Dashboard({ pick }: { pick: (name: string) => void }) {
         <div className="reportTitle">
           <div>
             <h1>Population overview</h1>
-            <p>{name || "Ghana"} · 2021 Population and Housing Census</p>
+            <p>
+              {name || "Ghana"} · 2021 Population and Housing Census ·{" "}
+              <Link className="econLink" to="/economy">
+                Economic trends →
+              </Link>
+            </p>
           </div>
           <a
             className="btn primary"

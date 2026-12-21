@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { syncView } from "../lib/routes";
 import { useState, useEffect } from "react";
 import {
@@ -264,12 +265,17 @@ export function DataExplorer() {
         <h1>Data Explorer</h1>
         <span>2021 Census</span>
       </div>
+      <div className="econShortcut">
+        <Link className="econLink" to="/economy">
+          Economic trends & downloads · 2010–2025 →
+        </Link>
+      </div>
       <label className="find">
         <Search size={19} />
         <input
           type="search"
           aria-label="Search datasets"
-          placeholder="Search datasets by title or keyword"
+          placeholder="Search census datasets"
           value={q}
           onChange={(e) => searchFor(e.target.value)}
         />

@@ -1,0 +1,130 @@
+[
+  {
+    "year": 2010,
+    "inflation": 10.7333898354914,
+    "growth": 7.89971194051621,
+    "exchange": 1.42998333333333,
+    "unemployment": 5.384,
+    "policy": 13.5
+  },
+  {
+    "year": 2011,
+    "inflation": 8.7284593709302,
+    "growth": 14.0471235803149,
+    "exchange": 1.520625,
+    "unemployment": 4.213,
+    "policy": 12.5
+  },
+  {
+    "year": 2012,
+    "inflation": 11.1863409441067,
+    "growth": 9.2927894063005,
+    "exchange": 1.82486666666666,
+    "unemployment": 3.126,
+    "policy": 15.0
+  },
+  {
+    "year": 2013,
+    "inflation": 11.6661923071728,
+    "growth": 7.31252501678145,
+    "exchange": 1.98135,
+    "unemployment": 2.173,
+    "policy": 16.0
+  },
+  {
+    "year": 2014,
+    "inflation": 15.4896160333318,
+    "growth": 2.85624016330883,
+    "exchange": 2.896575,
+    "unemployment": 4.403,
+    "policy": 21.0
+  },
+  {
+    "year": 2015,
+    "inflation": 17.1499695007877,
+    "growth": 2.12075933817334,
+    "exchange": 3.71464166666666,
+    "unemployment": 6.806,
+    "policy": 26.0
+  },
+  {
+    "year": 2016,
+    "inflation": 17.4546347070867,
+    "growth": 3.37346574966936,
+    "exchange": 3.90981666666666,
+    "unemployment": 5.256,
+    "policy": 25.5
+  },
+  {
+    "year": 2017,
+    "inflation": 12.3719215507048,
+    "growth": 8.12889488100956,
+    "exchange": 4.35053333333333,
+    "unemployment": 3.369,
+    "policy": 20.0
+  },
+  {
+    "year": 2018,
+    "inflation": 7.80876516610703,
+    "growth": 6.20007768127284,
+    "exchange": 4.585325,
+    "unemployment": 3.204,
+    "policy": 17.0
+  },
+  {
+    "year": 2019,
+    "inflation": 7.14364003330856,
+    "growth": 6.5077747939152,
+    "exchange": 5.21736666666666,
+    "unemployment": 3.067,
+    "policy": 16.0
+  },
+  {
+    "year": 2020,
+    "inflation": 9.88728956269944,
+    "growth": 0.513941670628171,
+    "exchange": 5.59570833333333,
+    "unemployment": 3.178,
+    "policy": 14.5
+  },
+  {
+    "year": 2021,
+    "inflation": 9.97108867504439,
+    "growth": 5.07646643533542,
+    "exchange": 5.8057,
+    "unemployment": 3.2,
+    "policy": 14.5
+  },
+  {
+    "year": 2022,
+    "inflation": 31.2558951049016,
+    "growth": 3.80484978178042,
+    "exchange": 8.2724,
+    "unemployment": 2.87,
+    "policy": 27.0
+  },
+  {
+    "year": 2023,
+    "inflation": 38.1069656296501,
+    "growth": 3.14009100080186,
+    "exchange": 11.0204083333333,
+    "unemployment": 2.829,
+    "policy": 30.0
+  },
+  {
+    "year": 2024,
+    "inflation": 22.8483281157842,
+    "growth": 5.84746854280382,
+    "exchange": 14.1819416666666,
+    "unemployment": 2.82,
+    "policy": 27.0
+  },
+  {
+    "year": 2025,
+    "inflation": 14.2046755548989,
+    "growth": 5.95441714756899,
+    "exchange": 12.556825,
+    "unemployment": 2.979,
+    "policy": 18.0
+  }
+]

@@ -4,6 +4,7 @@ import {
   comparisonUrl,
   destination,
   paths,
+  titles,
   remembered,
   regionName,
   slug,
@@ -27,9 +28,9 @@ import {
   Sun,
   Moon,
   Monitor,
+  TrendingUp,
   GraduationCap,
   Building2,
-  Menu,
 } from "lucide-react";
 import { regions, topics, housingSource, localitySource } from "./lib/census";
 const links = [
@@ -41,6 +42,9 @@ const links = [
 ];
 const icons = [House, ChartColumn, MapPin, Columns2, Database];
 import boundaries from "./lib/boundaries.json";
+import { Economy } from "./pages/Economy";
+import { SiteMenu } from "./pages/SiteMenu";
+import { InfoPage } from "./pages/InfoPage";
 import { Explore } from "./pages/Explore";
 function Ghana() {
   return (
@@ -193,6 +197,11 @@ function Home({ open }: { open: (i: number) => void }) {
               </button>
             );
           })}
+          <button onClick={() => open(3)}>
+            <TrendingUp />
+            Economy
+            <ArrowRight />
+          </button>
         </div>
       </div>
     </>
@@ -207,7 +216,8 @@ function App() {
     document.title =
       (page === 0
         ? "Explore Ghana Through Data"
-        : (links[page] ?? "Page not found")) + " | DataLens Ghana";
+        : (links[page] ?? titles[page - 5] ?? "Page not found")) +
+      " | DataLens Ghana";
     window.scrollTo(0, 0);
   }, [current.key, page]);
   return (
@@ -216,9 +226,11 @@ function App() {
       page={page}
       open={(i) =>
         navigate(
-          i
-            ? "/data-explorer?dataset=" + (i === 1 ? "literacy" : "water")
-            : "/dashboard",
+          i === 3
+            ? destination("/economy")
+            : i
+              ? "/data-explorer?dataset=" + (i === 1 ? "literacy" : "water")
+              : "/dashboard",
         )
       }
     />
@@ -263,6 +275,7 @@ function Screen({ page, open }: { page: number; open: (i: number) => void }) {
     <>
       <header>
         <div className="wrap row">
+          <SiteMenu page={page} />
           <Link to={paths[0]} className="logo">
             <svg viewBox="0 0 52 52" width="46" fill="currentColor">
               <g stroke="currentColor" strokeWidth="5" strokeLinecap="round">
@@ -277,7 +290,7 @@ function Screen({ page, open }: { page: number; open: (i: number) => void }) {
             </svg>
             DataLens&nbsp;<em>Ghana</em>
           </Link>
-          <nav>
+          <nav aria-label="Main">
             {links.map((l, i) => {
               const I = icons[i];
               return (
@@ -309,11 +322,10 @@ function Screen({ page, open }: { page: number; open: (i: number) => void }) {
             <button
               className="themeButton"
               popoverTarget="themeChoices"
-              aria-label="Appearance"
+              aria-label="Choose theme"
             >
               <Moon className="night" />
               <Sun className="day" />
-              <Menu className="mobileMenu" />
             </button>
             <div id="themeChoices" popover="auto">
               <div className="switch">
@@ -348,6 +360,10 @@ function Screen({ page, open }: { page: number; open: (i: number) => void }) {
               Return home
             </Link>
           </div>
+        ) : page === 8 ? (
+          <Economy />
+        ) : page >= 5 ? (
+          <InfoPage page={page} />
         ) : !page ? (
           <Home open={open} />
         ) : page === 1 ? (
@@ -382,16 +398,20 @@ function Screen({ page, open }: { page: number; open: (i: number) => void }) {
         )}
       </main>
       <footer className="wrap">
+        <div className="infoFooter">
+          <Link to="/">DataLens Ghana</Link>
+        </div>
         <details>
           <summary>
             Source & methodology · Ghana Statistical Service, 2021
           </summary>
           <p>
-            Historical census snapshot. No live updates. Population counts
-            include all nationalities. Female counts equal total minus male
-            counts. National shares use 30,832,019 as the denominator. Rankings
-            use unrounded counts. Rural counts equal total population minus the
-            urban population. Household counts use Volume 3K, Table 5.1.
+            Historical snapshots. No live updates. For annual economic series
+            see the sources on the Economy page. Population counts include all
+            nationalities. Female counts equal total minus male counts. National
+            shares use 30,832,019 as the denominator. Rankings use unrounded
+            counts. Rural counts equal total population minus the urban
+            population. Household counts use Volume 3K, Table 5.1.
           </p>
           {topics.map((t) => (
             <a className="btn" key={t.title} href={t.url}>

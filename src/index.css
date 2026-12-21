@@ -665,9 +665,6 @@ th {
 .day {
   display: var(--day-icon);
 }
-.mobileMenu {
-  display: none;
-}
 #themeChoices {
   inset: 74px max(3.5%, calc(50% - 710px)) auto auto;
   margin: 0;
@@ -834,13 +831,6 @@ nav a:hover {
 @media (max-width: 1000px) {
   .themeButton {
     border: 0;
-  }
-  .mobileMenu {
-    display: block;
-  }
-  .night,
-  .day {
-    display: none;
   }
   .logo {
     font-size: clamp(19px, 5.5vw, 26px);

@@ -1,0 +1,130 @@
+.infoFooter,
+.infoLinks,
+.refLink {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.infoFooter,
+.refLink {
+  justify-content: space-between;
+}
+.infoFooter {
+  margin-bottom: 18px;
+}
+.infoFooter > a,
+.infoLinks a[aria-current],
+.infoLinks a:hover,
+.information a:not(.btn, .sheet),
+.information svg:not(.btn svg) {
+  color: var(--accent);
+}
+.infoFooter > a {
+  font-weight: 800;
+  font-size: 17px;
+}
+.wrap.information {
+  padding: 36px 0;
+  max-width: 1160px;
+  font-size: 15px;
+}
+.information h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.information p {
+  line-height: 1.65;
+  margin: 8px 0 16px;
+}
+.information h2 {
+  font-size: 19px;
+  gap: 9px;
+  margin: 0 0 8px;
+  letter-spacing: -0.025em;
+}
+.information h3 {
+  font-size: 16px;
+  margin: 22px 0 0;
+}
+.infoCards,
+.infoCols {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.infoCols {
+  grid-template-columns: 1.25fr 1fr;
+  align-items: start;
+}
+.information .sheet {
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  padding: clamp(16px, 2vw, 26px);
+  background: color-mix(in srgb, var(--accent) 3%, var(--surface));
+}
+.infoCards h2 {
+  margin-top: 18px;
+  justify-content: space-between;
+}
+.infoCards a:hover {
+  border-color: var(--accent);
+}
+.infoCols article + article {
+  margin-top: 18px;
+}
+.information .refLink {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.refLink small {
+  display: block;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.information label {
+  display: block;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.information select,
+.information textarea {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-top: 6px;
+  padding: 12px;
+  font-weight: 500;
+}
+.information .btn {
+  font-size: 14px;
+}
+.information button:disabled {
+  opacity: 0.65;
+}
+.information [role="status"] {
+  margin-top: 10px;
+}
+@media (max-width: 760px) {
+  .infoCards,
+  .infoCols {
+    grid-template-columns: 100%;
+  }
+  .wrap.information {
+    padding-top: 24px;
+  }
+  .infoFooter {
+    gap: 12px;
+  }
+  .information select,
+  .information textarea {
+    font-size: 16px;
+  }
+}
+.information p a { text-decoration: underline; }

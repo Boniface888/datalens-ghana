@@ -1,0 +1,284 @@
+.wrap.economy {
+  margin: 28px auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  --wash: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.econTop,
+.series button div,
+.economy label,
+.periods,
+.economy section a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.economy h1 {
+  font-size: clamp(25px, 2.3vw, 32px);
+  margin: 8px 0;
+}
+.economy h2 {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  margin: 0;
+  gap: 8px;
+}
+.economy small {
+  font-size: 11px;
+}
+.economy p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 5px 0;
+}
+.series,
+.econBody {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin: 20px 0;
+}
+.series button,
+.economy section,
+.economy details {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+  min-width: 0;
+}
+.series button {
+  font-size: 14px;
+  font-weight: 700;
+}
+.series button[aria-pressed="true"],
+.periods button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.economy strong {
+  font-size: 26px;
+  margin: 6px 0;
+}
+.series button div {
+  font-size: 12px;
+  color: var(--muted);
+}
+.series svg {
+  width: 72px;
+  color: var(--accent);
+}
+.econBody {
+  grid-template-columns: 2.25fr 1fr;
+}
+.periods {
+  gap: 6px;
+}
+.periods button {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.trend {
+  width: 100%;
+  color: var(--accent);
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.trend text {
+  font-size: 17px;
+  fill: var(--muted);
+}
+.chartRead,
+.econLink,
+.economy a:not(.primary),
+.economy .context strong {
+  color: var(--accent);
+  font-weight: 800;
+}
+.chartRead {
+  margin-top: 12px;
+}
+.economy label {
+  font-size: 13px;
+  margin-top: 10px;
+}
+.economy input {
+  accent-color: var(--accent);
+  flex: 1;
+  padding: 0;
+  min-width: 80px;
+  min-height: 24px;
+}
+.economy .context {
+  background: var(--wash);
+}
+.context strong span {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.context p {
+  margin: 12px 0;
+}
+.context a {
+  justify-content: flex-start !important;
+}
+.economy details summary {
+  font-weight: 750;
+}
+.economy td,
+.economy th {
+  font-size: 14px;
+}
+.econShortcut {
+  margin-top: 12px;
+}
+.wrap .topics button:nth-child(3) {
+  background: #339fee20;
+}
+.wrap .topics button:nth-child(4) {
+  background: #9b74e821;
+}
+@media (min-width: 1001px) {
+  .wrap .topics {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .wrap.snapshot .topics button {
+    font-size: 16px;
+    gap: 12px;
+    padding: 18px;
+  }
+  .wrap.snapshot .topics button svg:first-child {
+    width: 32px;
+    padding-right: 10px;
+  }
+}
+@media (max-width: 1000px) {
+  .series {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .econBody {
+    grid-template-columns: 100%;
+  }
+  .wrap .topics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .series {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .series button,
+  .economy section {
+    padding: 12px;
+  }
+  .series button {
+    font-size: 13px;
+  }
+  .series button:last-child {
+    grid-column: span 2;
+  }
+  .series svg {
+    width: 44px;
+  }
+  .series strong {
+    font-size: 20px;
+  }
+  .trend text {
+    font-size: 31px;
+  }
+  .economy label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .economy input {
+    width: 100%;
+  }
+  .infoLinks {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+.economy .releaseNav {
+  justify-content: flex-start;
+  margin: 16px 0 22px;
+}
+.releaseBars {
+  display: flex;
+  height: 210px;
+  gap: 4px;
+  margin: 8px 0 12px;
+}
+.releaseBars button {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  font-size: 13px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+}
+.releaseBars i {
+  width: 65%;
+  max-width: 75px;
+  background: color-mix(in srgb, var(--accent) 38%, var(--surface));
+  border-radius: 6px 6px 0 0;
+}
+.releaseBars button:is(:hover, [aria-pressed="true"]) i {
+  background: var(--accent);
+}
+.releaseBars button[aria-pressed="true"] {
+  font-weight: 800;
+  color: var(--accent);
+}
+.releaseSource {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.fxList div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-weight: 700;
+}
+.fxList strong {
+  font-size: 20px;
+  color: var(--accent);
+}
+.economy .releaseTable {
+  width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+}
+.releaseTable :is(th, td) {
+  padding: 10px 6px;
+  text-align: right;
+  white-space: nowrap;
+}
+.releaseTable th:first-child {
+  text-align: left;
+}
+@media (max-width: 650px) {
+  .economy .periods button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .releaseBars button {
+    font-size: 11px;
+  }
+  .economy .releaseTable :is(th, td) {
+    font-size: 12px;
+  }
+}
