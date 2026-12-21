@@ -1,0 +1,132 @@
+.health {
+  margin: 28px auto 100px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.health h1 {
+  font-size: clamp(25px, 2.3vw, 32px);
+  margin: 6px 0;
+}
+.health p,
+.healthHead span,
+.health small {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 13px;
+}
+.health small {
+  display: block;
+  font-size: 11px;
+}
+.health > small {
+  color: var(--accent);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.health h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.health section,
+.health details {
+  margin: 14px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.healthTop,
+.healthHead,
+.healthHead span,
+.healthRow a,
+.healthBadge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.healthTop,
+.healthHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.healthTop {
+  margin: 24px 0 16px;
+}
+.healthHead,
+.healthRow,
+.health details,
+.health .historyNote {
+  padding: 14px 18px;
+}
+.healthHead {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+.healthRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.4fr 1fr 1fr minmax(145px, auto);
+  gap: 14px;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+}
+.health a,
+.health summary {
+  color: var(--accent);
+  font-weight: 750;
+}
+.healthBadge {
+  font-size: 12px;
+  font-weight: 750;
+  justify-self: end;
+  color: light-dark(#aa2339, #ffabb5);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  padding: 6px 10px;
+  border-radius: 20px;
+}
+.healthBadge[data-state="ok"] {
+  color: var(--accent);
+}
+.healthBadge[data-state="review"] {
+  color: light-dark(#855000, #ffcf71);
+}
+.health .historyNote {
+  margin: 0;
+  padding-top: 0;
+}
+@media (max-width: 860px) {
+  .healthRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .healthBadge {
+    grid-area: 1/2;
+  }
+  .healthRow svg {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 510px) {
+  .healthRow {
+    gap: 10px;
+    padding: 12px;
+    font-size: 12px;
+  }
+  .healthBadge {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .healthHead {
+    padding: 12px;
+  }
+  .health .periods button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .healthHead span {
+    font-size: 12px;
+  }
+}
+.healthRow small {
+  letter-spacing: normal;
+  font-weight: 600;
+}

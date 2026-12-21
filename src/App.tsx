@@ -43,6 +43,7 @@ const links = [
 const icons = [House, ChartColumn, MapPin, Columns2, Database];
 import boundaries from "./lib/boundaries.json";
 import "./pages/economy.css";
+const DataStatus = lazy(() => import("./pages/DataStatus"));
 const Economy = lazy(async () => ({ default: (await import("./pages/Economy")).Economy }));
 import { SiteMenu } from "./pages/SiteMenu";
 import { InfoPage } from "./pages/InfoPage";
@@ -364,6 +365,10 @@ function Screen({ page, open }: { page: number; open: (i: number) => void }) {
         ) : page === 8 ? (
           <Suspense fallback={<p className="wrap" role="status">Loading economic trends…</p>}>
             <Economy />
+          </Suspense>
+        ) : page === 9 ? (
+          <Suspense fallback={<p className="wrap" role="status">Loading data status…</p>}>
+            <DataStatus />
           </Suspense>
         ) : page >= 5 ? (
           <InfoPage page={page} />

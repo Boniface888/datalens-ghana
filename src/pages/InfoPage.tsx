@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useState } from "react";
 import {
+  Activity,
   ArrowUpRight,
   BookOpen,
   MapPin,
@@ -39,7 +40,7 @@ export function InfoLinks({
   close: () => void;
 }) {
   function iconFor(index: number) {
-    const Icon = [Users, BookOpen, MessageSquare, Database][index];
+    const Icon = [Users, BookOpen, MessageSquare, Database, Activity][index];
     return <Icon size={19} aria-hidden="true" />;
   }
   return (

@@ -9,6 +9,7 @@ export const paths = [
   "/methodology",
   "/contact",
   "/economy",
+  "/data-status",
 ];
 export const slug = (s: string) => s.toLowerCase().replaceAll(" ", "-");
 export const regionName = (s: string | null) =>
@@ -70,4 +71,4 @@ export function syncView(path: string, search: string) {
   if (location.pathname + location.search !== target)
     history.replaceState(history.state, "", target);
 }
-export const titles = ["About", "Methodology", "Contact", "Economy"];
+export const titles = ["About", "Methodology", "Contact", "Economy", "Data status"];

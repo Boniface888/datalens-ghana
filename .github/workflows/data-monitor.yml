@@ -1,0 +1,38 @@
+name: Monitor Ghana data updates
+on:
+  workflow_run:
+    workflows:
+      - Update Ghana FX rates
+      - Update Ghana inflation and GDP
+      - Update Ghana policy rate
+      - Update Ghana World Bank indicators
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '19 21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  issues: write
+concurrency:
+  group: ghana-data-monitor
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/test_monitor.mjs
+      - name: Check schedules and maintain the GitHub alert
+        run: node scripts/monitor.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

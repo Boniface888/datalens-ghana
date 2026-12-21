@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+import { snapshot } from "../lib/freshness";
 import { Releases } from "./Releases";
 import { views, type View } from "../lib/releases";
 import { useState, useEffect } from "react";
@@ -69,10 +71,26 @@ export function Economy() {
         (v) => v.id === new URLSearchParams(location.search).get("view"),
       )?.id ?? "annual",
   );
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setClock(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
+  const warnings = snapshot(clock).filter((row) => row.state !== "Checked");
   return (
     <div className="wrap economy">
       <small>GHANA • NATIONAL DATA</small>
-      <h1>Economic trends</h1>
+      <div className="econTop">
+        <h1>Economic trends</h1>
+        <Link to="/data-status">Data status →</Link>
+      </div>
+      {warnings.length > 0 && (
+        <p role="status">
+          <b>Some figures may be outdated.</b>{" "}
+          {warnings.map((r) => r.name).join(", ")}.{" "}
+          <Link to="/data-status">Review checks →</Link>
+        </p>
+      )}
       <div
         className="periods releaseNav"
         role="group"
