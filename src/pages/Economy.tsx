@@ -2,7 +2,7 @@ import { Releases } from "./Releases";
 import { views, type View } from "../lib/releases";
 import { useState, useEffect } from "react";
 import { Download, ArrowUpRight, TrendingUp } from "lucide-react";
-import series from "../lib/economy.json";
+import annual from "../lib/economy.json";
 import { syncView } from "../lib/routes";
 
 const definitions = {
@@ -39,8 +39,18 @@ const definitions = {
 };
 type Key = keyof typeof definitions;
 const indicators = Object.keys(definitions) as Key[];
+type Row = { year: number } & Partial<Record<Key, number>>;
+const series: Row[] = annual.rows;
 const periods = [5, 10, series.length];
-const years = series.map((r) => r.year);
+const available = (key: Key) => series.filter((row) => row[key] !== undefined);
+const displayDate = (value: string) =>
+  new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
 const format = (key: Key, n: number) =>
   key === "exchange" ? "GH₵" + n.toFixed(2) : n.toFixed(2) + "%";
 const origin = (key: Key) =>
@@ -94,22 +104,30 @@ function Annual({ active }: { active: boolean }) {
     () =>
       periods.find((n) => n === Number(params.get("years"))) ?? series.length,
   );
-  const [year, inspect] = useState(years.at(-1)!);
-  const rows = series.slice(-period);
+  const rows = available(key).slice(-period);
+  const [year, inspect] = useState(rows.at(-1)!.year);
+  const check = key === "policy" ? undefined : annual.checks[key];
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
+
   const first = rows[0],
     last = rows.at(-1)!;
   useEffect(() => {
     const p = new URLSearchParams({ indicator: key, years: String(period) });
     if (active) syncView("/economy", p.toString());
   }, [active, key, period]);
-  const values = rows.map((r) => r[key]);
+  const values = rows.map((r) => r[key]!);
   const max = Math.max(...values);
+  const floor = Math.floor(Math.min(0, ...values));
   const step =
     [0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20].find(
-      (n) => n * 4 >= max,
-    ) ?? Math.ceil(max / 4);
+      (n) => n * 4 >= max - floor,
+    ) ?? Math.ceil((max - floor) / 4);
   const x = (i: number) => 64 + (i * 760) / (rows.length - 1);
-  const y = (v: number) => 240 - (v * 54) / step;
+  const y = (v: number) => 240 - ((v - floor) * 54) / step;
   const point = rows.findIndex((r) => r.year === year);
   const selected = rows[point];
   function inspectPoint(e: React.PointerEvent<SVGSVGElement>) {
@@ -130,7 +148,7 @@ function Annual({ active }: { active: boolean }) {
     );
   }
   const points = values.map((v, i) => x(i) + "," + y(v)).join(" ");
-  const delta = last[key] - rows.at(-2)![key];
+  const delta = last[key]! - rows.at(-2)![key]!;
   const peak = rows[values.indexOf(max)];
   const csv = [
     [
@@ -149,7 +167,9 @@ function Annual({ active }: { active: boolean }) {
     <div>
       <div className="econTop">
         <div>
-          <p>Annual observations · 2010–2025 · Historical snapshot</p>
+          <p>
+            Annual observations · {series[0].year}–{series.at(-1)!.year}
+          </p>
         </div>
         <a
           className="btn primary"
@@ -162,7 +182,9 @@ function Annual({ active }: { active: boolean }) {
       </div>
       <div className="series">
         {indicators.map((k) => {
-          const v = rows.map((r) => r[k]),
+          const card = available(k).slice(-period),
+            latest = card.at(-1)!,
+            v = card.map((r) => r[k]!),
             min = Math.min(...v),
             range = Math.max(...v) - min || 1;
           return (
@@ -171,14 +193,14 @@ function Annual({ active }: { active: boolean }) {
               aria-pressed={key === k}
               onClick={() => {
                 select(k);
-                inspect(last.year);
+                inspect(latest.year);
               }}
             >
               {definitions[k][0]}
-              <strong>{format(k, last[k])}</strong>
+              <strong>{format(k, latest[k]!)}</strong>
               <div>
                 <span>
-                  {last.year}
+                  {latest.year}
                   {k === "exchange"
                     ? " / USD"
                     : k === "policy"
@@ -233,7 +255,7 @@ function Annual({ active }: { active: boolean }) {
             </div>
           </div>
           <div className="chartRead" aria-live="polite">
-            {year} · {format(key, selected[key])}
+            {year} · {format(key, selected[key]!)}
           </div>
           <svg
             className="trend"
@@ -267,12 +289,12 @@ function Annual({ active }: { active: boolean }) {
                   strokeDasharray="5 5"
                 />
                 <text textAnchor="end" x={54} y={246 - i * 54}>
-                  {i * step}
+                  {floor + i * step}
                 </text>
               </g>
             ))}
             <polygon
-              points={"64,240 " + points + " 824,240"}
+              points={"64," + y(0) + " " + points + " 824," + y(0)}
               fill="url(#fade)"
             />
             <polyline
@@ -294,13 +316,15 @@ function Annual({ active }: { active: boolean }) {
               <g key={r.year}>
                 <circle
                   cx={x(i)}
-                  cy={y(r[key])}
+                  cy={y(r[key]!)}
                   r={i === point ? 7 : 4}
                   stroke="currentColor"
                   strokeWidth="3"
                   fill={i === point ? "currentColor" : "var(--surface)"}
                 />
-                {i % Math.ceil((period - 1) / 4) === 0 || i === period - 1 ? (
+                {[0, 1, 2, 3, 4].some(
+                  (tick) => Math.round((tick * (rows.length - 1)) / 4) === i,
+                ) ? (
                   <text x={x(i)} y="273" textAnchor="middle">
                     {r.year}
                   </text>
@@ -331,8 +355,8 @@ function Annual({ active }: { active: boolean }) {
             </span>
           </strong>
           <p>
-            {format(key, rows.at(-2)![key])} in {last.year - 1} to{" "}
-            {format(key, last[key])} in {last.year}.
+            {format(key, rows.at(-2)![key]!)} in {last.year - 1} to{" "}
+            {format(key, last[key]!)} in {last.year}.
           </p>
           <p>
             Highest in this period ·{" "}
@@ -342,6 +366,22 @@ function Annual({ active }: { active: boolean }) {
           </p>
           <hr />
           <p>{definitions[key][2]}</p>
+          {check ? (
+            <>
+              <p>
+                Last successful check · {displayDate(check.checked)}
+                <br />
+                World Bank database update · {displayDate(check.vintage)}
+              </p>
+              {now - Date.parse(check.checked) > 10 * 86400000 && (
+                <p role="status">
+                  <b>Check overdue.</b> Confirm this series with the World Bank.
+                </p>
+              )}
+            </>
+          ) : (
+            <p>Year-end policy rates are reviewed manually.</p>
+          )}
           <a href={origin(key)}>
             {provider(key)} <ArrowUpRight size={15} />
           </a>
@@ -352,8 +392,9 @@ function Annual({ active }: { active: boolean }) {
           Annual values and sources · {first.year}–{last.year}
         </summary>
         <p>
-          Exports include all five series for this period. Values in the table
-          are rounded to two decimals.
+          The selected indicator sets the date range. A dash means unavailable
+          and exports as a blank cell. The table rounds to two decimals. CSV
+          files retain source precision.
         </p>
         <div className="scroll">
           <table>
@@ -372,7 +413,9 @@ function Annual({ active }: { active: boolean }) {
                 <tr key={r.year}>
                   <td>{r.year}</td>
                   {indicators.map((k) => (
-                    <td key={k}>{format(k, r[k])}</td>
+                    <td key={k}>
+                      {r[k] === undefined ? "—" : format(k, r[k]!)}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -382,7 +425,7 @@ function Annual({ active }: { active: boolean }) {
         <p>
           Source links are in the column headings. The first four series come
           from World Development Indicators. The final column uses Bank of Ghana
-          policy decisions. Updates are manual.
+          policy decisions. World Bank checks run weekly.
         </p>
       </details>
     </div>

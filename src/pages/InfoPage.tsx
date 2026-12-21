@@ -106,8 +106,9 @@ function About() {
           <h2>What the figures cover</h2>
           <p>
             DataLens Ghana is an independent project. The regional profiles use
-            the 2021 census. The Economy page covers annual data for 2010–2025
-            and selected 2026 releases. Each view shows its reference period.
+            the 2021 census. The Economy page covers annual data from 2010 and
+            selected monthly and quarterly releases. Each view shows its
+            reference period.
           </p>
           <Link to="/methodology">Check sources and calculations →</Link>
         </article>
@@ -181,8 +182,11 @@ function Methods() {
             review. The policy view checks the Bank of Ghana’s published rate
             and meeting history separately. The November 2026 decision comes
             from the Bank’s statement. A change on the homepage alone does not
-            establish a meeting date. Food and non-food inflation and annual
-            figures are updated manually.
+            establish a meeting date. Weekly World Bank checks cover annual
+            inflation, GDP growth, exchange rates and modelled unemployment.
+            Revisions above one millionth of a unit or changes to the displayed
+            two decimals require review. Year-end policy rates and food and
+            non-food inflation are updated manually.
           </p>
           <Link to="/economy">View series definitions and sources →</Link>
           <h2 style={{ marginTop: 24 }}>Maps and updates</h2>
