@@ -175,8 +175,11 @@ function Methods() {
             percentage points. The daily exchange table shows cedis per unit of
             foreign currency. Monthly inflation and quarterly GDP growth compare
             each period with the same period a year earlier. The policy chart
-            shows decisions by meeting. Inflation, GDP, policy decisions and
-            annual figures are updated manually.
+            shows decisions by meeting. The weekday checks use Ghana Statistical
+            Service headline CPI and quarterly GDP growth by production. GDP
+            must agree with the expenditure figure. Revisions and gaps require
+            review. Food and non-food inflation, annual figures and policy
+            decisions are updated manually.
           </p>
           <Link to="/economy">View series definitions and sources →</Link>
           <h2 style={{ marginTop: 24 }}>Maps and updates</h2>

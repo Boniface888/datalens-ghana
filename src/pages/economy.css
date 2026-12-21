@@ -215,6 +215,7 @@
   margin: 8px 0 12px;
 }
 .releaseBars button {
+  position: relative;
   display: flex;
   flex: 1;
   min-width: 0;

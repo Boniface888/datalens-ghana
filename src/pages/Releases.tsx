@@ -3,6 +3,7 @@ import { Download, ArrowUpRight } from "lucide-react";
 import { syncView } from "../lib/routes";
 
 import {
+  checkDetails,
   releases,
   fxDate,
   fxChecked,
@@ -13,10 +14,20 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
   const { title, columns, rows, sources, note } = releases[view];
   const fx = view === "fx";
   const [column, setColumn] = useState(0);
-  const [index, select] = useState(rows.length - 1);
+  const available = (col: number) => rows.filter((row) => row.length > col + 1);
+  const chart = available(column).slice(-6);
+  const [index, select] = useState(chart.length - 1);
+  const macro = view === "cpi" || view === "gdp" ? checkDetails(view) : null;
+  const [today, setToday] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setToday(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
   useEffect(() => syncView("/economy", "view=" + view), [view]);
-  const values = rows.map(([, ...nums]) => nums[column]);
-  const peak = Math.max(...values);
+  const values = chart.map(([, ...nums]) => nums[column]);
+  const peak = Math.max(0, ...values);
+  const low = Math.min(0, ...values);
+  const scale = 66 / (peak - low || 1);
   const delta = values[index] - values[index - 1];
   const format = (v: number) => (fx ? v.toFixed(4) : v.toFixed(1) + "%");
   const headers = [
@@ -28,7 +39,7 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
     ...rows.map(([label, ...nums]) => [
       ...(fx ? [fxDate] : []),
       label,
-      ...nums.map((n) => n.toFixed(fx ? 4 : 1)),
+      ...columns.map((_, i) => nums[i]?.toFixed(fx ? 4 : 1) ?? ""),
     ]),
   ]
     .map((row) => row.join(","))
@@ -39,7 +50,29 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
       <div className="econTop">
         <div>
           <h2>{title}</h2>
-          {fx ? <FxStatus /> : <p>{dates} · Manual snapshot</p>}
+          {fx ? (
+            <FxStatus />
+          ) : macro ? (
+            <>
+              <p>
+                {dates} · {view === "cpi" ? "Headline CPI" : "Quarterly GDP"}
+              </p>
+              <p>Last successful check · {macro.checked} GMT</p>
+              {today >= macro.expiry && (
+                <p role="status">
+                  <b>Figures may be outdated.</b> Check the GSS release.
+                </p>
+              )}
+              {view === "cpi" && (
+                <p>
+                  Food and non-food · Through {available(1).at(-1)![0]} · Manual
+                  updates
+                </p>
+              )}
+            </>
+          ) : (
+            <p>{dates} · Manual snapshot</p>
+          )}
         </div>
         <a
           className="btn primary"
@@ -64,7 +97,10 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
                 <button
                   key={c}
                   aria-pressed={column === i}
-                  onClick={() => setColumn(i)}
+                  onClick={() => {
+                    setColumn(i);
+                    select(Math.min(6, available(i).length) - 1);
+                  }}
                 >
                   {c}
                 </button>
@@ -87,23 +123,45 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
           ) : (
             <>
               <p className="chartRead">
-                {columns[column]} · {rows[index][0]} · {format(values[index])}
+                {columns[column]} · {chart[index][0]} · {format(values[index])}
               </p>
               <div
                 className="releaseBars"
                 role="group"
                 aria-label={columns[column] + " by period"}
               >
-                {rows.map(([date], i) => (
+                {chart.map(([date], i) => (
                   <button
                     key={date}
                     aria-pressed={index === i}
                     aria-label={date + " " + format(values[i])}
                     onClick={() => select(i)}
                   >
-                    <span>{format(values[i])}</span>
-                    <i style={{ height: (values[i] / peak) * 68 + "%" }} />
+                    <span
+                      style={{
+                        position: "absolute",
+                        bottom:
+                          18 +
+                          Math.max(values[i], 0) * scale -
+                          low * scale +
+                          "%",
+                      }}
+                    >
+                      {format(values[i])}
+                    </span>
+                    <i
+                      style={{
+                        position: "absolute",
+                        bottom:
+                          16 + (Math.min(values[i], 0) - low) * scale + "%",
+                        height: Math.abs(values[i]) * scale + "%",
+                        borderRadius: values[i] < 0 ? "0 0 5px 5px" : undefined,
+                      }}
+                    />
                     {date.split(" ")[0]}
+                    {chart[0][0].slice(-4) !== chart.at(-1)![0].slice(-4)
+                      ? " ’" + date.slice(-2)
+                      : ""}
                   </button>
                 ))}
               </div>
@@ -111,13 +169,13 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
                 {index === 0
                   ? "First observation in this series."
                   : delta === 0
-                    ? "Unchanged from " + rows[index - 1][0] + "."
+                    ? "Unchanged from " + chart[index - 1][0] + "."
                     : (delta > 0 ? "Up " : "Down ") +
                       Math.abs(delta).toFixed(1) +
                       " percentage " +
                       (Math.abs(delta) === 1 ? "point" : "points") +
                       " from " +
-                      rows[index - 1][0] +
+                      chart[index - 1][0] +
                       "."}
               </p>
             </>
@@ -143,6 +201,12 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
       </div>
       <section>
         <h2>{fx ? "All rates · " + fxDate : "Values by period"}</h2>
+        {view === "cpi" && (
+          <p>
+            A dash indicates an unavailable value. The CSV leaves that cell
+            blank.
+          </p>
+        )}
         <div style={{ overflowX: "auto" }}>
           <table className="releaseTable" aria-label={title}>
             <thead>
@@ -156,9 +220,11 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
               {rows.map(([date, ...nums]) => (
                 <tr key={date}>
                   <th scope="row">{date}</th>
-                  {nums.map((v, i) => (
-                    <td key={i}>{format(v)}</td>
-                  ))}
+                  {columns
+                    .map((_, i) => nums[i])
+                    .map((v, i) => (
+                      <td key={i}>{v === undefined ? "—" : format(v)}</td>
+                    ))}
                 </tr>
               ))}
             </tbody>

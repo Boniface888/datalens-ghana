@@ -13,7 +13,7 @@ import {
 import { DataExplorer } from "./pages/DataExplorer";
 import { Compare } from "./pages/Compare";
 import { Dashboard } from "./pages/Dashboard";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -42,7 +42,8 @@ const links = [
 ];
 const icons = [House, ChartColumn, MapPin, Columns2, Database];
 import boundaries from "./lib/boundaries.json";
-import { Economy } from "./pages/Economy";
+import "./pages/economy.css";
+const Economy = lazy(async () => ({ default: (await import("./pages/Economy")).Economy }));
 import { SiteMenu } from "./pages/SiteMenu";
 import { InfoPage } from "./pages/InfoPage";
 import { Explore } from "./pages/Explore";
@@ -361,7 +362,9 @@ function Screen({ page, open }: { page: number; open: (i: number) => void }) {
             </Link>
           </div>
         ) : page === 8 ? (
-          <Economy />
+          <Suspense fallback={<p className="wrap" role="status">Loading economic trends…</p>}>
+            <Economy />
+          </Suspense>
         ) : page >= 5 ? (
           <InfoPage page={page} />
         ) : !page ? (

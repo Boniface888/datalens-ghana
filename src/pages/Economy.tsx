@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { Download, ArrowUpRight, TrendingUp } from "lucide-react";
 import series from "../lib/economy.json";
 import { syncView } from "../lib/routes";
-import "./economy.css";
 
 const definitions = {
   inflation: [

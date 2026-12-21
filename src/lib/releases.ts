@@ -1,3 +1,4 @@
+import macro from "./macro.json";
 import snapshot from "./fx.json";
 export const views = [
   { id: "annual", label: "Annual trends" },
@@ -16,41 +17,79 @@ type Dataset = {
   rows: [string, ...number[]][];
   sources: [string, string][];
 };
+const categories: Record<string, number[]> = {
+  "2026-08": [3, 6.8],
+  "2026-09": [4, 6.2],
+  "2026-10": [2.8, 7.9],
+  "2026-11": [2.6, 7.8],
+};
+const gss: [string, string] = [
+  "Ghana Statistical Service · Ghana at a Glance",
+  "https://www.statsghana.gov.gh/",
+];
+export function checkDetails(view: "gdp" | "cpi") {
+  const { checked, history } = macro[view];
+  const [year, period] = Object.keys(history).sort().at(-1)!.split("-");
+  const expiry = Date.UTC(
+    Number(year),
+    view === "gdp" ? Number(period.slice(1)) * 3 + 4 : Number(period) + 2,
+    1,
+  );
+  return {
+    checked: new Date(checked).toLocaleString("en-GB", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    expiry,
+  };
+}
 export const releases: Record<Exclude<View, "annual">, Dataset> = {
   cpi: {
     title: "Consumer price inflation",
     note: "Each rate compares prices with the same month a year earlier. Headline inflation covers the full basket of goods and services.",
     columns: ["Headline", "Food", "Non-food"],
-    rows: [
-      ["Aug 2026", 5, 3, 6.8],
-      ["Sep 2026", 5.2, 4, 6.2],
-      ["Oct 2026", 5.5, 2.8, 7.9],
-      ["Nov 2026", 5.4, 2.6, 7.8],
-    ],
+    rows: Object.entries(macro.cpi.history)
+      .sort()
+      .map(([period, value]): [string, ...number[]] => [
+        new Date(period + "-01").toLocaleString("en-GB", {
+          timeZone: "UTC",
+          month: "short",
+          year: "numeric",
+        }),
+        value,
+        ...(categories[period] ?? []),
+      ]),
     sources: [
+      gss,
       [
-        "Bank of Ghana · Aug–Oct",
+        "Bank of Ghana · Aug–Oct 2026",
         "https://www.bog.gov.gh/wp-content/uploads/2026/12/Monetary-Policy-Report-November-2026-1.pdf#page=54",
       ],
       [
-        "GSS via Ghana News Agency · Nov",
+        "GSS via Ghana News Agency · Nov 2026",
         "https://gna.org.gh/2026/12/inflation-eases-to-5-4-per-cent-in-november/",
       ],
     ],
   },
   gdp: {
     title: "Real GDP growth",
-    note: "Growth compares output at constant prices with the same quarter a year earlier. Q1 and Q2 reflect the November report. Q3 is provisional.",
+    note: "Growth compares output at constant prices with the same quarter a year earlier. Q1 and Q2 of 2026 reflect the November report. Initial estimates can be revised.",
     columns: ["Real GDP growth"],
-    rows: [
-      ["Q1 2026", 6.4],
-      ["Q2 2026", 6],
-      ["Q3 2026", 6.9],
-    ],
+    rows: Object.entries(macro.gdp.history)
+      .sort()
+      .map(([period, value]): [string, ...number[]] => [
+        period.split("-").reverse().join(" "),
+        value,
+      ]),
     sources: [
-      ["Bank of Ghana · Q1–Q2", decision + "#page=3"],
+      gss,
+      ["Bank of Ghana · Q1–Q2 2026", decision + "#page=3"],
       [
-        "Ghana Statistical Service · Q3",
+        "Ghana Statistical Service · Q3 2026",
         "https://www.statsghana.gov.gh/highlights/gdp-performance",
       ],
     ],
