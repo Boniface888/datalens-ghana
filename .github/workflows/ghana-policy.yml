@@ -1,0 +1,35 @@
+name: Update Ghana policy rate
+on:
+  schedule:
+    - cron: '47 17 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily-ghana-policy
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s scripts -p test_policy.py
+      - run: python scripts/update_policy.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - name: Save validated data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/lib/policy.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh verified Bank of Ghana policy rate and MPC history' -- src/lib/policy.json
+          git push origin HEAD:"$GITHUB_REF"

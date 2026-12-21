@@ -1,3 +1,4 @@
+import policy from "./policy.json";
 import macro from "./macro.json";
 import snapshot from "./fx.json";
 export const views = [
@@ -96,22 +97,24 @@ export const releases: Record<Exclude<View, "annual">, Dataset> = {
   },
   mpc: {
     title: "Monetary policy rate",
-    note: "The rate agreed at each Bank of Ghana Monetary Policy Committee meeting. Bars are spaced by meeting, including decisions to hold the rate.",
+    note: "The chart shows the last six Monetary Policy Committee decisions, including unchanged rates. Dates mark the end of each meeting. The table and CSV include every recorded meeting since January 2026.",
     columns: ["Policy rate"],
-    rows: [
-      ["Jan 2026", 15.5],
-      ["Mar 2026", 14],
-      ["May 2026", 14],
-      ["Jul 2026", 14],
-      ["Sep 2026", 14],
-      ["Nov 2026", 11],
-    ],
+    rows: policy.history.map(({ date, rate }): [string, number] => [
+      new Date(date).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+      rate,
+    ]),
     sources: [
+      ["Bank of Ghana · Current rate", "https://www.bog.gov.gh/"],
       [
-        "Bank of Ghana · Jan–Sep",
+        "Policy rate history",
         "https://www.bog.gov.gh/monetary-policy/policy-rate-trends/",
       ],
-      ["November decision", decision],
+      ["November 2026 decision", decision],
     ],
   },
   fx: {

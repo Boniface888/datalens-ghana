@@ -1,3 +1,4 @@
+import policy from "../lib/policy.json";
 import { useState, useEffect } from "react";
 import { Download, ArrowUpRight } from "lucide-react";
 import { syncView } from "../lib/routes";
@@ -12,6 +13,7 @@ import {
 } from "../lib/releases";
 export function Releases({ view }: { view: Exclude<View, "annual"> }) {
   const { title, columns, rows, sources, note } = releases[view];
+  const mpc = view === "mpc";
   const fx = view === "fx";
   const [column, setColumn] = useState(0);
   const available = (col: number) => rows.filter((row) => row.length > col + 1);
@@ -29,9 +31,10 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
   const low = Math.min(0, ...values);
   const scale = 66 / (peak - low || 1);
   const delta = values[index] - values[index - 1];
-  const format = (v: number) => (fx ? v.toFixed(4) : v.toFixed(1) + "%");
+  const format = (v: number) =>
+    fx ? v.toFixed(4) : v.toFixed(mpc ? 2 : 1) + "%";
   const headers = [
-    fx ? "Pair" : "Period",
+    fx ? "Pair" : mpc ? "Meeting end" : "Period",
     ...columns.map((c) => c + (fx ? " (GHS)" : " (%)")),
   ];
   const csv = [
@@ -39,7 +42,7 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
     ...rows.map(([label, ...nums]) => [
       ...(fx ? [fxDate] : []),
       label,
-      ...columns.map((_, i) => nums[i]?.toFixed(fx ? 4 : 1) ?? ""),
+      ...columns.map((_, i) => nums[i]?.toFixed(fx ? 4 : mpc ? 2 : 1) ?? ""),
     ]),
   ]
     .map((row) => row.join(","))
@@ -71,7 +74,7 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
               )}
             </>
           ) : (
-            <p>{dates} · Manual snapshot</p>
+            <PolicyStatus today={today} />
           )}
         </div>
         <a
@@ -158,7 +161,7 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
                         borderRadius: values[i] < 0 ? "0 0 5px 5px" : undefined,
                       }}
                     />
-                    {date.split(" ")[0]}
+                    {date.split(" ")[mpc ? 1 : 0]}
                     {chart[0][0].slice(-4) !== chart.at(-1)![0].slice(-4)
                       ? " ’" + date.slice(-2)
                       : ""}
@@ -171,7 +174,7 @@ export function Releases({ view }: { view: Exclude<View, "annual"> }) {
                   : delta === 0
                     ? "Unchanged from " + chart[index - 1][0] + "."
                     : (delta > 0 ? "Up " : "Down ") +
-                      Math.abs(delta).toFixed(1) +
+                      Math.abs(delta).toFixed(mpc ? 2 : 1) +
                       " percentage " +
                       (Math.abs(delta) === 1 ? "point" : "points") +
                       " from " +
@@ -256,6 +259,49 @@ function FxStatus() {
           these figures.
         </p>
       )}
+    </>
+  );
+}
+
+function PolicyStatus({ today }: { today: number }) {
+  const latest = policy.history.at(-1)!;
+  const checked = new Date(policy.checked);
+  const old = today - checked.getTime() > 4 * 86400000;
+  const delayed = policy.tableThrough < latest.meeting;
+  return (
+    <>
+      <p className="chartRead">
+        Bank of Ghana · {policy.current.toFixed(2)}% at last check
+      </p>
+      <p>
+        Last successful check ·{" "}
+        {checked.toLocaleString("en-GB", {
+          timeZone: "UTC",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })}{" "}
+        GMT
+      </p>
+      {old && (
+        <p role="status">
+          <b>Rate may be outdated.</b> Check the Bank of Ghana before using this
+          figure.
+        </p>
+      )}
+      {policy.current !== latest.rate ? (
+        <p role="status">
+          The published rate differs from the last dated decision. The chart and
+          CSV show confirmed meetings only.
+        </p>
+      ) : delayed ? (
+        <p>
+          The Bank’s table ends at meeting {policy.tableThrough}. The November
+          2026 statement confirms meeting 133.
+        </p>
+      ) : null}
     </>
   );
 }

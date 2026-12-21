@@ -178,8 +178,11 @@ function Methods() {
             shows decisions by meeting. The weekday checks use Ghana Statistical
             Service headline CPI and quarterly GDP growth by production. GDP
             must agree with the expenditure figure. Revisions and gaps require
-            review. Food and non-food inflation, annual figures and policy
-            decisions are updated manually.
+            review. The policy view checks the Bank of Ghana’s published rate
+            and meeting history separately. The November 2026 decision comes
+            from the Bank’s statement. A change on the homepage alone does not
+            establish a meeting date. Food and non-food inflation and annual
+            figures are updated manually.
           </p>
           <Link to="/economy">View series definitions and sources →</Link>
           <h2 style={{ marginTop: 24 }}>Maps and updates</h2>
